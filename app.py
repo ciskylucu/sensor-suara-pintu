@@ -506,9 +506,6 @@ with st.sidebar:
     if meta is None:
         if LOCAL_MODE:
             st.warning("ESC-50 tidak ditemukan. Unduh dari github.com/karolpiczak/ESC-50, atau pakai rekaman mandiri.")
-        else:
-            st.caption("Mode demo: dataset lengkap ESC-50 tidak disertakan di server. "
-                       "Uji model lewat tab 'Uji Audio'.")
         cats = DEFAULT_TARGET + DEFAULT_OTHER
     else:
         cats = sorted(meta["category"].unique())
