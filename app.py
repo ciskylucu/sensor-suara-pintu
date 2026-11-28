@@ -65,7 +65,7 @@ STATUS = {
     "kaca_pecah": ("Kaca pecah! ALARM", "error", True, True),
     "lainnya": ("Aman, tidak ada kejadian pintu", "success", False, False),
 }
-EMO = {"ketukan_pintu": "😼", "derit_pintu": "🙀", "kaca_pecah": "😾", "lainnya": "😺", "senyap": "😴"}
+EMO = {"ketukan_pintu": "🔔", "derit_pintu": "🚪", "kaca_pecah": "🚨", "lainnya": "🛡️", "senyap": "🔇"}
 DISCLAIMER = ("Prototipe indikatif, bukan sertifikasi alat. Aktuator pada dashboard ini hanya simulasi "
               "(tidak terhubung ke perangkat fisik). Label dataset dipakai untuk evaluasi; "
               "masukan utama sistem hanya sinyal suara.")
@@ -73,71 +73,63 @@ DISCLAIMER = ("Prototipe indikatif, bukan sertifikasi alat. Aktuator pada dashbo
 st.set_page_config(page_title="Sensor Keamanan Virtual - Suara Pintu", page_icon="🚪", layout="wide")
 
 # --------------------------------------------------------------------------
-# Tema "lucu": garis tebal, bayangan offset, warna pastel
+# Tema "klasik modern": navy, gading, aksen emas, judul serif
 # --------------------------------------------------------------------------
-COL = dict(INK="#2B2340", PINK="#F78FB3", BLUE="#7EC8F0", YELLOW="#FFD93D", PURPLE="#C9B8FF",
-           GREEN="#5EE0A0", CREAM="#FBFBF6", BG="#EEF3C8")
+COL = dict(INK="#1F2A44", GOLD="#A8863F", BURGUNDY="#7B2D3B", SAGE="#3F6B55", STEEL="#4A6482",
+           PAPER="#FFFDF8", BG="#F6F2E9", SIDE="#EDE6D6", LINE="#D8CCB0", MUTED="#6B6558")
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
-.stApp, .stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-.stApp button, .stApp input, .stApp textarea, [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {
-  font-family: 'Fredoka', 'Nunito', 'Segoe UI', sans-serif;
-}
-.stApp { background-color:%BG%; background-image:radial-gradient(%INK%22 1.5px, transparent 1.5px);
-  background-size:22px 22px; color:%INK%; }
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+.stApp, .stApp p, .stApp label, .stApp li, .stApp button, .stApp input, .stApp textarea,
+[data-testid="stMetricLabel"] { font-family:'Source Sans 3', 'Segoe UI', sans-serif; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, [data-testid="stMetricValue"] {
+  font-family:'Playfair Display', Georgia, serif; color:%INK%; font-weight:600 !important; }
+.stApp { background:%BG%; color:%INK%; }
 [data-testid="stHeader"] { background:transparent; }
-.block-container { padding-top:2.2rem; max-width:1200px; }
-h1,h2,h3,h4 { color:%INK%; font-weight:700 !important; }
-[data-testid="stSidebar"] { background:%PURPLE%; border-right:4px solid %INK%; }
-.stButton button, .stDownloadButton button { background:%YELLOW%; color:%INK%; border:3px solid %INK%;
-  border-radius:14px; font-weight:600; box-shadow:4px 4px 0 %INK%; padding:.5rem 1rem;
-  transition:transform .08s, box-shadow .08s; }
-.stButton button:hover, .stDownloadButton button:hover { background:%YELLOW%; color:%INK%; border-color:%INK%;
-  transform:translate(-1px,-1px); box-shadow:6px 6px 0 %INK%; }
-.stButton button:active, .stDownloadButton button:active { transform:translate(3px,3px); box-shadow:1px 1px 0 %INK%; }
-.stButton button[kind="primary"], .stButton button[data-testid="stBaseButton-primary"] { background:%GREEN%; }
-.stButton button[kind="primary"]:hover, .stButton button[data-testid="stBaseButton-primary"]:hover { background:%GREEN%; }
-[data-baseweb="tab-list"] { gap:10px; flex-wrap:wrap; border-bottom:none; padding:4px 4px 10px; }
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { display:none; }
-button[data-baseweb="tab"] { background:%CREAM%; border:3px solid %INK%; border-radius:999px; padding:.3rem 1rem;
-  box-shadow:3px 3px 0 %INK%; height:auto; }
-button[data-baseweb="tab"][aria-selected="true"] { background:%PINK%; }
-button[data-baseweb="tab"] p { font-weight:600; color:%INK%; }
-[data-testid="stMetric"] { background:%CREAM%; border:3px solid %INK%; border-radius:16px; padding:.8rem 1rem;
-  box-shadow:4px 4px 0 %INK%; }
-[data-testid="stAlert"] { border:3px solid %INK%; border-radius:14px; box-shadow:4px 4px 0 %INK%; }
-[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { border:3px solid %INK% !important;
-  border-radius:12px !important; background:%CREAM%; }
-[data-testid="stFileUploaderDropzone"] { background:%CREAM%; border:3px dashed %INK%; border-radius:16px; }
-[data-testid="stExpander"] { border:3px solid %INK%; border-radius:16px; background:%CREAM%; box-shadow:4px 4px 0 %INK%; }
-[data-testid="stExpander"] details { border:none; }
-[data-testid="stDataFrame"] { border:3px solid %INK%; border-radius:14px; overflow:hidden; box-shadow:4px 4px 0 %INK%; }
-[data-testid="stImage"] img { border:3px solid %INK%; border-radius:16px; box-shadow:4px 4px 0 %INK%; background:%CREAM%; }
-.sticker { display:inline-block; padding:.3rem 1rem; border:3px solid %INK%; border-radius:14px; font-weight:700;
-  box-shadow:4px 4px 0 %INK%; transform:rotate(-1.5deg); margin-bottom:.8rem; }
-.pink { background:%PINK%; } .yellow { background:%YELLOW%; } .blue { background:%BLUE%; }
-.purple { background:%PURPLE%; } .green { background:%GREEN%; }
-.hero { display:flex; gap:1.2rem; align-items:center; background:%BLUE%; border:4px solid %INK%; border-radius:26px;
-  padding:1.1rem 1.3rem; box-shadow:7px 7px 0 %INK%; margin-bottom:1.2rem; }
-.avatar { flex:0 0 96px; height:96px; border-radius:50%; background:%CREAM%; border:4px solid %INK%; display:flex;
-  align-items:center; justify-content:center; font-size:3rem; box-shadow:3px 3px 0 %INK%; }
-.bubble { flex:1; background:%YELLOW%; border:4px solid %INK%; border-radius:20px; padding:.7rem 1.1rem;
-  transform:rotate(-.6deg); }
-.bubble small { display:block; font-size:.8rem; opacity:.75; }
-.bubble b { display:block; font-size:1.5rem; line-height:1.2; }
-.bubble span { font-size:.8rem; opacity:.7; }
-.tiles { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.2rem; }
-.tile { flex:1; min-width:180px; border:4px solid %INK%; border-radius:20px; padding:.7rem 1.1rem;
-  box-shadow:5px 5px 0 %INK%; }
-.tile b { font-size:1.9rem; margin-right:.5rem; }
-.status { border:4px solid %INK%; border-radius:22px; padding:1rem 1.3rem; box-shadow:6px 6px 0 %INK%;
-  display:flex; gap:1rem; align-items:center; margin:.6rem 0 1rem; }
-.status .emo { font-size:2.6rem; }
-.status b { font-size:1.4rem; display:block; }
-.chip { display:inline-block; border:3px solid %INK%; border-radius:999px; padding:.05rem .7rem; background:%CREAM%;
-  margin:.4rem .4rem 0 0; font-weight:600; font-size:.85rem; }
-@media (max-width:640px) { .hero { flex-direction:column; text-align:center; } }
+.block-container { padding-top:3.2rem; max-width:1180px; }
+[data-testid="stSidebar"] { background:%SIDE%; border-right:1px solid %LINE%; }
+.stButton button, .stDownloadButton button { background:%PAPER%; color:%INK%; border:1px solid %INK%;
+  border-radius:4px; font-weight:600; letter-spacing:.02em; padding:.45rem 1.2rem;
+  transition:background .15s, color .15s; }
+.stButton button:hover, .stDownloadButton button:hover { background:%INK%; color:%PAPER%; border-color:%INK%; }
+.stButton button:hover p, .stDownloadButton button:hover p { color:%PAPER%; }
+.stButton button[data-testid="stBaseButton-primary"] { background:%INK%; color:%PAPER%; }
+.stButton button[data-testid="stBaseButton-primary"] p { color:%PAPER%; }
+.stButton button[data-testid="stBaseButton-primary"]:hover { background:%BURGUNDY%; border-color:%BURGUNDY%; }
+[data-testid="stMetric"] { background:%PAPER%; border:1px solid %LINE%; border-top:3px solid %GOLD%;
+  border-radius:4px; padding:.8rem 1rem; }
+[data-testid="stAlert"] { border:1px solid %LINE%; border-radius:4px; }
+[data-testid="stFileUploaderDropzone"] { background:%PAPER%; border:1px dashed %GOLD%; border-radius:4px; }
+[data-testid="stExpander"] details { background:%PAPER%; border:1px solid %LINE%; border-radius:4px; }
+[data-testid="stImage"] img { border:1px solid %LINE%; border-radius:4px; background:%PAPER%; }
+.brand { font-family:'Playfair Display', Georgia, serif; font-size:1.45rem; font-weight:700;
+  border-bottom:2px solid %GOLD%; padding-bottom:.35rem; margin-bottom:.5rem; }
+.masthead { text-align:center; border-bottom:3px double %GOLD%; padding-bottom:1rem; margin-bottom:1.4rem; }
+.masthead small { display:block; text-transform:uppercase; letter-spacing:.22em; font-size:.75rem;
+  color:%GOLD%; font-weight:700; }
+.masthead div { font-family:'Playfair Display', Georgia, serif; font-size:2.2rem; font-weight:700; line-height:1.25; }
+.hero { display:flex; gap:1.4rem; align-items:center; background:%INK%; border-radius:6px;
+  padding:1.4rem 1.6rem; margin-bottom:1rem; box-shadow:0 8px 24px rgba(31,42,68,.18); }
+.avatar { flex:0 0 auto; width:72px; height:72px; border-radius:50%; border:1px solid %GOLD%; outline:1px solid %GOLD%;
+  outline-offset:4px; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:5px; }
+.bubble { flex:1; min-width:0; color:%PAPER%; }
+.bubble small { display:block; text-transform:uppercase; letter-spacing:.18em; font-size:.72rem; color:#D9BC7A; }
+.bubble b { display:block; font-family:'Playfair Display', Georgia, serif; font-size:1.55rem; font-weight:600;
+  line-height:1.3; margin:.15rem 0; }
+.bubble span { font-size:.88rem; opacity:.75; overflow-wrap:anywhere; }
+.tiles { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+.tile { flex:1; min-width:180px; background:%PAPER%; border:1px solid %LINE%; border-top:3px solid %GOLD%;
+  border-radius:4px; padding:.8rem 1rem; text-align:center; text-transform:uppercase; letter-spacing:.12em;
+  font-size:.75rem; color:%MUTED%; }
+.tile b { display:block; font-family:'Playfair Display', Georgia, serif; font-size:2rem; color:%INK%;
+  letter-spacing:0; }
+.status { background:%PAPER%; border:1px solid %LINE%; border-left:6px solid; border-radius:4px;
+  padding:1rem 1.3rem; display:flex; gap:1rem; align-items:center; margin:.6rem 0 1rem; }
+.status .emo { font-size:2.2rem; }
+.status b { font-family:'Playfair Display', Georgia, serif; font-size:1.35rem; display:block; }
+.chip { display:inline-block; border:1px solid %LINE%; border-radius:3px; padding:.1rem .6rem; background:%BG%;
+  margin:.4rem .4rem 0 0; font-weight:600; font-size:.82rem; }
+@media (max-width:640px) { .hero { flex-direction:column; text-align:center; } .masthead div { font-size:1.6rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 </style>
 """
@@ -146,17 +138,17 @@ for _k, _v in COL.items():
 st.markdown(CSS, unsafe_allow_html=True)
 
 plt.rcParams.update({
-    "figure.facecolor": COL["CREAM"], "axes.facecolor": "#FFFFFF", "axes.edgecolor": COL["INK"],
-    "axes.linewidth": 2, "axes.labelcolor": COL["INK"], "text.color": COL["INK"],
-    "xtick.color": COL["INK"], "ytick.color": COL["INK"],
-    "axes.prop_cycle": plt.cycler(color=["#F2709C", "#4FB0E5", "#F5B700", "#8E6CEF", "#2FC585"]),
+    "figure.facecolor": COL["PAPER"], "axes.facecolor": "#FFFFFF", "axes.edgecolor": COL["LINE"],
+    "axes.linewidth": 1, "axes.labelcolor": COL["INK"], "text.color": COL["INK"],
+    "xtick.color": COL["INK"], "ytick.color": COL["INK"], "font.family": "serif",
+    "axes.prop_cycle": plt.cycler(color=[COL[c] for c in ("INK", "GOLD", "BURGUNDY", "SAGE", "STEEL")]),
 })
 
 
 def status_card(emo, title, level, sub, chips):
-    color = {"success": COL["GREEN"], "warning": COL["YELLOW"], "error": COL["PINK"], "info": COL["BLUE"]}[level]
+    color = {"success": COL["SAGE"], "warning": COL["GOLD"], "error": COL["BURGUNDY"], "info": COL["STEEL"]}[level]
     ch = "".join(f'<span class="chip">{html.escape(c)}</span>' for c in chips)
-    st.markdown(f'<div class="status" style="background:{color}"><div class="emo">{emo}</div><div>'
+    st.markdown(f'<div class="status" style="border-left-color:{color}"><div class="emo">{emo}</div><div>'
                 f'<b>{html.escape(title)}</b><span>{html.escape(sub)}</span><div>{ch}</div></div></div>',
                 unsafe_allow_html=True)
 
@@ -166,22 +158,22 @@ def render_hero(ph):
     hist = st.session_state.history
     if last is None and hist:
         r = hist[-1]
-        last = dict(emo=EMO.get(str(r.get("prediksi")), "🐱"), title=str(r.get("status")),
+        last = dict(emo=EMO.get(str(r.get("prediksi")), "🛡️"), title=str(r.get("status")),
                     sub=f"{r.get('file')} | {r.get('waktu')}")
     if last is None:
-        last = dict(emo="🐱", title="Belum ada deteksi. Latih model, lalu uji audio ya!", sub="menunggu suara pintu")
+        last = dict(emo="🛡️", title="Belum ada deteksi. Latih model, lalu uji audio.", sub="menunggu suara pintu")
     b = st.session_state.model
     frames = (b["n_train"] + b["n_test"]) if b else 0
     acc = f"{b['acc']:.0%}" if b else "-"
     e = html.escape
     ph.markdown(
-        '<div class="sticker pink">🐾 Sensor Keamanan Virtual | Klasifikasi Suara Pintu</div>'
+        '<div class="masthead"><small>Klasifikasi Suara Pintu</small><div>Sensor Keamanan Virtual</div></div>'
         f'<div class="hero"><div class="avatar">{last["emo"]}</div><div class="bubble"><small>Deteksi terakhir</small>'
         f'<b>{e(last["title"])}</b><span>{e(last["sub"])}</span></div></div>'
         '<div class="tiles">'
-        f'<div class="tile purple"><b>{frames}</b>frame data</div>'
-        f'<div class="tile green"><b>{len(hist)}</b>kejadian tercatat</div>'
-        f'<div class="tile pink"><b>{acc}</b>akurasi uji</div></div>',
+        f'<div class="tile"><b>{frames}</b>frame data</div>'
+        f'<div class="tile"><b>{len(hist)}</b>kejadian tercatat</div>'
+        f'<div class="tile"><b>{acc}</b>akurasi uji</div></div>',
         unsafe_allow_html=True)
 
 
@@ -365,11 +357,11 @@ def predict_audio(sig: np.ndarray, bundle: dict, conf_thr: float) -> dict:
 def plot_waveform(sig, starts, win_s, keep):
     t = np.arange(len(sig)) / SR
     fig, ax = plt.subplots(figsize=(10, 2.8))
-    ax.plot(t, sig, lw=0.6, color="#8E6CEF")
+    ax.plot(t, sig, lw=0.6, color="#1F2A44")
     for s, k in zip(starts, keep):
         if k:
-            ax.axvspan(s / SR, s / SR + win_s, color="#2FC585", alpha=0.18)
-    ax.set(xlabel="Waktu (s)", ylabel="Amplitudo", title="Waveform (area hijau = frame aktif)")
+            ax.axvspan(s / SR, s / SR + win_s, color="#A8863F", alpha=0.18)
+    ax.set(xlabel="Waktu (s)", ylabel="Amplitudo", title="Waveform (area emas = frame aktif)")
     fig.tight_layout()
     return fig
 
@@ -379,7 +371,7 @@ def plot_spectrum(sig):
     F = np.abs(np.fft.rfft(x))
     f = np.fft.rfftfreq(len(x), 1 / SR)
     fig, ax = plt.subplots(figsize=(10, 3))
-    ax.plot(f, 20 * np.log10(F / (F.max() + 1e-12) + 1e-9), lw=0.7, color="#F2709C")
+    ax.plot(f, 20 * np.log10(F / (F.max() + 1e-12) + 1e-9), lw=0.7, color="#7B2D3B")
     ax.set(xlabel="Frekuensi (Hz)", ylabel="Magnitudo (dB)", title="Spektrum FFT (jendela Hann)", ylim=(-90, 3))
     fig.tight_layout()
     return fig
@@ -412,7 +404,7 @@ def plot_cm(cm, classes, normalize):
     if normalize:
         M = M / np.maximum(M.sum(1, keepdims=True), 1)
     fig, ax = plt.subplots(figsize=(5.5, 4.5))
-    im = ax.imshow(M, cmap="Purples")
+    im = ax.imshow(M, cmap="Blues")
     ax.set(xticks=range(len(classes)), yticks=range(len(classes)), xticklabels=classes, yticklabels=classes,
            xlabel="Prediksi", ylabel="Aktual", title="Confusion matrix")
     plt.setp(ax.get_xticklabels(), rotation=35, ha="right")
@@ -504,7 +496,7 @@ if st.session_state.model is None and MODEL_FILE.exists():
 # Sidebar
 # --------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown('<div class="sticker yellow">🐱 Satpam Pintu</div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand">Satpam Pintu</div>', unsafe_allow_html=True)
     st.caption("Klasifikasi suara pintu | Matematika 3")
 
     st.subheader("Dataset")
@@ -547,7 +539,7 @@ with st.sidebar:
 hero_ph = st.empty()
 st.caption("STFT + MFCC + Logistic Regression | status kejadian pintu ditampilkan sebagai aktuator virtual (simulasi)")
 tab_data, tab_test, tab_eval, tab_exp, tab_hist = st.tabs(
-    ["🎒 Data & Latih", "🐾 Uji Audio", "📊 Evaluasi", "🧪 Eksperimen", "📒 Histori & Laporan"])
+    ["Data & Latih", "Uji Audio", "Evaluasi", "Eksperimen", "Histori & Laporan"])
 
 # ---- 1. Data & Latih -------------------------------------------------------
 with tab_data:
@@ -582,7 +574,7 @@ with tab_data:
                    "tidak muncul sekaligus di data latih dan uji.")
 
     st.divider()
-    if st.button("🚀 Ekstrak fitur & latih model", type="primary"):
+    if st.button("Ekstrak fitur & latih model", type="primary"):
         X, y, fold, src = get_dataset(cfg)
         if len(X) == 0:
             st.error("Belum ada data. Periksa folder ESC-50, pilihan kelas, atau tambah rekaman mandiri.")
@@ -597,7 +589,7 @@ with tab_data:
                 if LOCAL_MODE:
                     try:
                         joblib.dump(res, MODEL_FILE)
-                        st.info(f"📁 Model tersimpan di: {MODEL_FILE.resolve()}")
+                        st.info(f"Model tersimpan di: {MODEL_FILE.resolve()}")
                     except Exception as e:  # noqa: BLE001
                         st.warning(f"Model gagal disimpan otomatis ({e}). Unduh lewat tab Evaluasi.")
                 st.session_state.dataset_summary = pd.crosstab(pd.Series(y, name="label"),
@@ -652,23 +644,23 @@ with tab_test:
                            f"resolusi waktu = hop/Fs = {1000 * bc['hop'] / SR:.1f} ms")
 
                 res = predict_audio(sig, b, conf_thr)
-                st.subheader("🚨 Status kejadian pintu")
+                st.subheader("Status kejadian pintu")
                 if res["label"] == "senyap":
                     status = "Senyap"
-                    status_card("😴", "Audio senyap", "info", "Tidak ada frame aktif untuk dianalisis.", [])
-                    st.session_state.last = dict(emo="😴", title="Audio senyap", sub=str(name))
+                    status_card("🔇", "Audio senyap", "info", "Tidak ada frame aktif untuk dianalisis.", [])
+                    st.session_state.last = dict(emo="🔇", title="Audio senyap", sub=str(name))
                 else:
                     text, level, notif, siren = STATUS.get(
                         res["label"], (f"Kejadian: {res['label']}", "warning", True, False))
                     if res["uncertain"]:
                         status = f"Tidak pasti ({res['label']})"
-                        status_card("🤔", "Belum yakin", "info",
+                        status_card("❔", "Belum yakin", "info",
                                     f"Keyakinan {res['conf']:.0%} di bawah ambang {conf_thr:.0%}. "
                                     f"Dugaan terkuat: {res['label']}", [])
-                        st.session_state.last = dict(emo="🤔", title=status, sub=str(name))
+                        st.session_state.last = dict(emo="❔", title=status, sub=str(name))
                     else:
                         status = text
-                        emo = EMO.get(res["label"], "🐱")
+                        emo = EMO.get(res["label"], "🛡️")
                         chips = [f"🔔 Notifikasi {'ON' if notif else 'OFF'}",
                                  f"🚨 Sirene {'ON' if siren else 'OFF'}", "🧪 simulasi"]
                         status_card(emo, text, level, f"Kelas: {res['label']} | keyakinan {res['conf']:.0%}", chips)
@@ -677,9 +669,9 @@ with tab_test:
                     cc1, cc2 = st.columns(2)
                     cc1.metric("Kelas prediksi", res["label"])
                     cc2.metric("Keyakinan", f"{res['conf']:.1%}")
-                    st.bar_chart(pd.Series(res["mean_p"], index=res["classes"], name="probabilitas"), color="#F2709C")
+                    st.bar_chart(pd.Series(res["mean_p"], index=res["classes"], name="probabilitas"), color="#7B2D3B")
                     st.pyplot(plot_timeline(res))
-                    if st.button("💾 Simpan ke histori"):
+                    if st.button("Simpan ke histori"):
                         st.session_state.history.append({
                             "waktu": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "file": name,
                             "durasi_s": round(info["dur"], 2), "prediksi": res["label"],
@@ -728,10 +720,10 @@ with tab_eval:
             st.dataframe(b["report"].round(3), use_container_width=True)
             st.write("10 fitur dengan F-score ANOVA tertinggi (data latih)")
             top = pd.Series(b["fscores"], index=b["names"]).sort_values(ascending=False).head(10)
-            st.bar_chart(top, color="#8E6CEF")
+            st.bar_chart(top, color="#1F2A44")
         buf = io.BytesIO()
         joblib.dump(b, buf)
-        st.download_button("⬇️ Unduh model (.joblib)", data=buf.getvalue(), file_name="model_suara_pintu.joblib")
+        st.download_button("Unduh model (.joblib)", data=buf.getvalue(), file_name="model_suara_pintu.joblib")
         plt.close("all")
 
 # ---- 4. Eksperimen ---------------------------------------------------------
@@ -742,7 +734,7 @@ with tab_exp:
                                            "Jumlah koefisien MFCC", "Panjang jendela FFT (n_fft)",
                                            "Seleksi fitur (k)"],
                             ["Jenis model", "Parameter C (Logistic Regression)"])
-    if st.button("▶️ Jalankan eksperimen"):
+    if st.button("Jalankan eksperimen"):
         tf = st.session_state.get("sel_test_fold", 5)
         base_C = st.session_state.get("sel_C", 1.0)
         base_k = int(st.session_state.get("sel_k", 0))
@@ -788,7 +780,7 @@ with tab_exp:
         st.subheader(sw)
         c1, c2 = st.columns([1, 1])
         c1.dataframe(df.round(3), hide_index=True, use_container_width=True)
-        c2.bar_chart(df.set_index(df.columns[0])[["Akurasi", "F1 macro"]], color=["#4FB0E5", "#F2709C"])
+        c2.bar_chart(df.set_index(df.columns[0])[["Akurasi", "F1 macro"]], color=["#1F2A44", "#A8863F"])
     if st.session_state.experiments and st.button("Hapus hasil eksperimen"):
         st.session_state.experiments = {}
         st.rerun()
@@ -800,7 +792,7 @@ with tab_hist:
         hdf = pd.DataFrame(st.session_state.history)
         st.dataframe(hdf, hide_index=True, use_container_width=True)
         h1, h2 = st.columns(2)
-        h1.download_button("⬇️ Unduh histori (CSV)", hdf.to_csv(index=False), "histori_pengujian.csv", "text/csv")
+        h1.download_button("Unduh histori (CSV)", hdf.to_csv(index=False), "histori_pengujian.csv", "text/csv")
         if h2.button("Hapus histori"):
             st.session_state.history = []
             HISTORY_FILE.unlink(missing_ok=True)
@@ -809,7 +801,7 @@ with tab_hist:
         st.info("Belum ada histori. Simpan hasil dari tab 'Uji Audio'.")
     st.subheader("Laporan")
     report = build_report(st.session_state.model)
-    st.download_button("⬇️ Unduh laporan (Markdown)", report, "laporan_suara_pintu.md", "text/markdown")
+    st.download_button("Unduh laporan (Markdown)", report, "laporan_suara_pintu.md", "text/markdown")
     with st.expander("Pratinjau laporan"):
         st.markdown(report)
 
